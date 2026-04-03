@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Smart Toilet Demo</title>
+    
+    <!-- External Dependencies -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@3.9.1"></script>
+    
+    <!-- Custom Styles -->
+    <link rel="stylesheet" href="assets/css/style.css">
+</head>
+
+<body>
+
+    <!-- Splash Screen -->
+    <div id="splash">
+        <h1 style="text-align:center; margin-top: 20vh; font-size: 3rem;">🚽 Smart Toilet</h1>
+        <p style="text-align:center; color: #94a3b8;">Initializing sensors...</p>
+    </div>
+
+    <!-- Login Screen -->
+    <div id="login" class="hidden" style="text-align:center">
+        <h2>Select Profile</h2>
+        <div style="margin-bottom: 20px;">
+            <button onclick="selectUser('Father')">Father</button>
+            <button onclick="selectUser('Mother')">Mother</button>
+            <button onclick="selectUser('Son')">Son</button>
+            <button onclick="selectUser('Daughter')">Daughter</button>
+        </div>
+        
+        <input type="password" id="pin" placeholder="Enter PIN"><br><br>
+        <button class="primary" onclick="login()">Login</button>
+    </div>
+
+    <!-- Main Application -->
+    <div id="app" class="hidden">
+        <div class="container">
+            
+            <!-- Sidebar Navigation -->
+            <div class="sidebar">
+                <button onclick="toggleMembers()">Members ⬇</button>
+                
+                <div id="membersList" class="members hidden">
+                    <button onclick="selectMember('Father', this)">Father</button>
+                    <button onclick="selectMember('Mother', this)">Mother</button>
+                    <button onclick="selectMember('Son', this)">Son</button>
+                    <button onclick="selectMember('Daughter', this)">Daughter</button>
+                </div>
+                
+                <hr style="width: 100%; border-color: #334155;">
+                
+                <button onclick="showPage('home')" class="active">Home</button>
+                <button onclick="showPage('history')">History</button>
+                <button onclick="showPage('alerts')">Alerts</button>
+                <button onclick="showPage('reports')">Reports</button>
+                <button onclick="showPage('settings')">Settings</button>
+                <button onclick="showPage('device')">Device</button>
+            </div>
+
+            <!-- Main Content Area -->
+            <div class="main">
+                <p id="datetime" style="color: #94a3b8; text-align: right;"></p>
+
+                <!-- HOME -->
+                <div id="home">
+                    <h2>Dashboard</h2>
+                    
+                    <div class="card">
+                        <div style="display:flex; justify-content:space-around; flex-wrap:wrap">
+                            <div class="mini-card">
+                                <span>🧪</span>
+                                <h3 id="ph">--</h3>
+                                <p>pH</p>
+                            </div>
+                            <div class="mini-card">
+                                <span>🌡️</span>
+                                <h3 id="temp">--</h3>
+                                <p>Temp</p>
+                            </div>
+                            <div class="mini-card">
+                                <span>🍬</span>
+                                <h3 id="glucose">--</h3>
+                                <p>Glucose</p>
+                            </div>
+                        </div>
+                        
+                        <h3 id="risk">Status: <span class="text-main">--</span></h3>
+                        <p style="color:#94a3b8; font-size: 0.9rem;">Last Updated: Now</p>
+                    </div>
+
+                    <button class="primary" onclick="generateDemo()">Start Demo Data Fill</button>
+                    <button onclick="alert('PDF Export feature coming in next version')">Export PDF</button>
+                    
+                    <div class="charts">
+                        <div class="chart-box"><canvas id="phChart"></canvas></div>
+                        <div class="chart-box"><canvas id="glucoseChart"></canvas></div>
+                    </div>
+                </div>
+
+                <!-- HISTORY -->
+                <div id="history" class="hidden">
+                    <h2>History</h2>
+                    <button>7 Days</button>
+                    <button>30 Days</button>
+                    <button>90 Days</button>
+                    
+                    <div class="card">
+                        <p>Mon - <span class="text-success">Healthy</span></p>
+                        <p>Tue - <span class="text-warning">Warning</span></p>
+                        <p>Wed - <span class="text-success">Healthy</span></p>
+                    </div>
+                    <div class="card" style="text-align: center; color: #64748b; padding: 40px;">
+                        <em>Graph Data Placeholder</em>
+                    </div>
+                </div>
+
+                <!-- ALERTS -->
+                <div id="alerts" class="hidden">
+                    <h2>Recent Alerts</h2>
+                    <div class="card text-success">Normal Condition (Today)</div>
+                    <div class="card text-warning">Warning Detected: pH slightly alkaline (Yesterday)</div>
+                    <div class="card text-danger">Critical Alert: Glucose Detected (2 days ago)</div>
+                </div>
+
+                <!-- REPORTS -->
+                <div id="reports" class="hidden">
+                    <h2>Health Reports</h2>
+                    <div class="card">
+                        <strong>Weekly Summary:</strong><br><br>
+                        Overview: Mostly Healthy.<br>
+                        Details: Minor fluctuations observed during the weekend. Hydration levels appear stable.
+                    </div>
+                </div>
+
+                <!-- SETTINGS -->
+                <div id="settings" class="hidden">
+                    <h2>Settings</h2>
+                    <div class="card">
+                        <p><strong>Demo Mode:</strong> ON</p>
+                        <label for="language"><strong>Language:</strong></label>
+                        <select id="language" style="padding: 5px; margin-left: 10px;">
+                            <option>English</option>
+                            <option>Telugu</option>
+                            <option>Hindi</option>
+                        </select>
+                    </div>
+                </div>
+
+                <!-- DEVICE -->
+                <div id="device" class="hidden">
+                    <h2>Device Health</h2>
+                    <div class="card">
+                        <p>🧪 pH Sensor: <span class="text-success">Online</span></p>
+                        <p>🌡️ Temperature Sensor: <span class="text-success">Online</span></p>
+                        <p>🍬 Glucose Sensor: <span class="text-danger">Offline</span></p>
+                        <hr style="border-color: #334155;">
+                        <p class="text-danger"><strong>Warning:</strong> One or more sensors offline. Please check internal wiring module A2.</p>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </div>
+
+    <!-- Application Scripts -->
+    <script src="assets/js/config.js"></script>
+    <script src="assets/js/app.js"></script>
+
+</body>
+</html>
